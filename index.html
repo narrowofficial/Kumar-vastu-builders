@@ -1,0 +1,2449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kumar Vastu Builders | Construction, Vastu & Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-bright: #f5d76e;
+      --gold-dim: rgba(212, 175, 55, 0.24);
+      --bg-dark: #090d12;
+      --bg-card: rgba(16, 23, 31, 0.82);
+      --border-glass: rgba(255, 255, 255, 0.12);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-sky: #7dd3fc;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ================= FULL-CITY LIVE SCROLL CANVAS ================= */
+    #city-construction-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Soft atmospheric overlay so text remains crisp over the city */
+    .city-atmosphere-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 35%, rgba(9, 13, 18, 0.35) 0%, rgba(9, 13, 18, 0.78) 100%);
+    }
+
+    /* Live City Construction HUD */
+    .construction-hud {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      z-index: 95;
+      background: rgba(10, 15, 21, 0.9);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(14px);
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.72rem;
+      color: var(--gold-bright);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      min-width: 168px;
+    }
+
+    .hud-bar-bg {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hud-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b88a1e, var(--gold-bright), #ffffff);
+      transition: width 0.1s linear;
+    }
+
+    /* ================= HERO SECTION ================= */
+    .hero-wrapper {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: linear-gradient(180deg, #16202a 0%, #23303d 48%, #090d12 100%);
+      z-index: 5;
+    }
+
+    .blueprint-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(212, 175, 55, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(212, 175, 55, 0.11) 1px, transparent 1px);
+      background-size: 48px 48px;
+      z-index: 1;
+      pointer-events: none;
+      animation: gridFade 3.2s ease-out forwards;
+    }
+
+    .blueprint-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), #fff, var(--gold), transparent);
+      box-shadow: 0 0 18px var(--gold);
+      z-index: 6;
+      opacity: 0;
+      animation: scanBuild 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px;
+      transition: all 0.35s ease;
+    }
+
+    .navbar.scrolled {
+      background: rgba(9, 13, 18, 0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 12px 48px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .brand-icon svg path {
+      stroke-dasharray: 200;
+      stroke-dashoffset: 200;
+      animation: drawLogo 1.8s ease-out 0.3s forwards;
+    }
+
+    .brand-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.62rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .nav-links a.active {
+      background: #ffffff;
+      color: #111;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .nav-links a:not(.active):hover {
+      color: var(--gold);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-consult {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: #ffffff;
+      color: #111111;
+      padding: 6px 6px 6px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: transform 0.3s ease;
+    }
+
+    .btn-consult:hover {
+      transform: scale(1.03);
+    }
+
+    .btn-consult .arrow-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #14181d;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .social-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 0.82rem;
+      transition: 0.3s;
+    }
+
+    .social-circle:hover {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    /* Giant Hero Title */
+    .giant-title-box {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin-top: 95px;
+      padding: 0 20px;
+      user-select: none;
+    }
+
+    .giant-word {
+      font-size: clamp(3.2rem, 11.5vw, 10.5rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 0.92;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.32) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+      clip-path: inset(100% 0 0 0);
+      transform: translateY(45px);
+      animation: constructRise 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+    }
+
+    .giant-subtitle {
+      font-size: clamp(0.75rem, 1.3vw, 1.05rem);
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 10px;
+      opacity: 0;
+      animation: fadeInSimple 1s ease 1.3s forwards;
+    }
+
+    .building-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .building-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center bottom;
+      clip-path: inset(100% 0 0 0);
+      transform: scale(1.06) translateY(30px);
+      filter: brightness(0.86) contrast(1.06);
+      animation: buildStructure 2s cubic-bezier(0.19, 1, 0.22, 1) 0.6s forwards;
+    }
+
+    .bottom-gradient {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background: linear-gradient(
+        180deg,
+        rgba(9, 13, 18, 0.45) 0%,
+        rgba(9, 13, 18, 0.12) 45%,
+        rgba(9, 13, 18, 0.98) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-bottom {
+      position: relative;
+      z-index: 15;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      padding: 0 48px 42px;
+      gap: 24px;
+    }
+
+    .hero-left-info {
+      max-width: 340px;
+      opacity: 0;
+      transform: translateX(-25px);
+      animation: slideSide 0.9s ease-out 1.5s forwards;
+    }
+
+    .hero-left-info h2 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .hero-left-info p {
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.78);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .since-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.75rem;
+      letter-spacing: 2.5px;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+    }
+
+    .since-badge::after {
+      content: "";
+      height: 1px;
+      width: 90px;
+      background: rgba(212, 175, 55, 0.45);
+    }
+
+    .hero-center-cta {
+      display: flex;
+      justify-content: center;
+      padding-bottom: 6px;
+      opacity: 0;
+      transform: translateY(25px);
+      animation: fadeUpCta 0.8s ease-out 1.8s forwards;
+    }
+
+    .btn-projects {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      background: #ffffff;
+      color: #111111;
+      padding: 8px 8px 8px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-projects:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 40px rgba(212, 175, 55, 0.35);
+    }
+
+    .btn-projects .circle-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #14181d;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .stat-card {
+      width: 225px;
+      padding: 15px 20px;
+      border-radius: 16px;
+      background: rgba(18, 25, 33, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateX(35px);
+    }
+
+    .stat-card:nth-child(1) { animation: slideCard 0.7s ease-out 1.5s forwards; }
+    .stat-card:nth-child(2) { animation: slideCard 0.7s ease-out 1.7s forwards; }
+    .stat-card:nth-child(3) { animation: slideCard 0.7s ease-out 1.9s forwards; }
+
+    .stat-card h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 3px;
+    }
+
+    .stat-card.location-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .stat-card p {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.4;
+    }
+
+    /* ================= SHARED SECTION STYLES ================= */
+    .main-content-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    section.content-section {
+      padding: 96px 48px;
+      max-width: 1360px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .section-header {
+      margin-bottom: 52px;
+      max-width: 740px;
+    }
+
+    .section-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--gold-dim);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .section-header h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(2rem, 4vw, 2.9rem);
+      font-weight: 700;
+      line-height: 1.18;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+
+    .section-header p {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.65;
+    }
+
+    .construct-reveal {
+      opacity: 0;
+      transform: translateY(45px) scale(0.97);
+      transition: all 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .construct-reveal.built {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ================= 3. OUR SERVICES (ALL 12 SERVICES) ================= */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
+    }
+
+    .service-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 28px 24px;
+      backdrop-filter: blur(14px);
+      transition: all 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold-dim);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .service-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .service-num {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: rgba(212, 175, 55, 0.5);
+      font-family: 'Cinzel', serif;
+    }
+
+    .service-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 18px;
+    }
+
+    .service-card h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .service-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .service-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .service-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ================= 4. OUR PROJECTS ================= */
+    .project-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    .filter-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      color: #e2e8f0;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--gold);
+      color: #090d12;
+      border-color: var(--gold);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 28px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      transition: all 0.35s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold-dim);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .project-img-wrap {
+      position: relative;
+      height: 235px;
+      overflow: hidden;
+    }
+
+    .project-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .project-card:hover .project-img-wrap img {
+      transform: scale(1.07);
+    }
+
+    .project-badges {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge-status {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .badge-completed {
+      background: rgba(16, 185, 129, 0.92);
+      color: #fff;
+    }
+
+    .badge-ongoing {
+      background: rgba(245, 158, 11, 0.95);
+      color: #090d12;
+    }
+
+    .badge-type {
+      background: rgba(9, 13, 18, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+
+    .project-body {
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .project-loc {
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .project-body h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .project-body p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .project-specs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .spec-item span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .spec-item strong {
+      font-size: 0.82rem;
+      color: #fff;
+    }
+
+    .project-footer {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-details {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-glass);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-details:hover {
+      background: #fff;
+      color: #090d12;
+    }
+
+    .btn-wa-small {
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: #25d366;
+      color: #090d12;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.3s;
+    }
+
+    .btn-wa-small:hover {
+      background: #20bd5a;
+    }
+
+    /* ================= 5. WHY CHOOSE US (ALL 6 POINTS) ================= */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 24px;
+    }
+
+    .why-card {
+      background: linear-gradient(145deg, rgba(20, 28, 37, 0.88), rgba(11, 16, 22, 0.94));
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 30px 26px;
+      backdrop-filter: blur(14px);
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+      transition: 0.35s ease;
+    }
+
+    .why-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+    }
+
+    .why-badge {
+      min-width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--gold), #9e7b18);
+      color: #090d12;
+      font-weight: 800;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(212, 175, 55, 0.25);
+    }
+
+    .why-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .why-card p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ================= 6. OUR TEAM ================= */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .team-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 22px;
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+      text-align: center;
+      transition: 0.35s ease;
+    }
+
+    .team-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold-dim);
+    }
+
+    .team-photo {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      object-position: top center;
+      border-bottom: 1px solid var(--border-glass);
+    }
+
+    .team-info {
+      padding: 20px 18px;
+    }
+
+    .team-role {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold-bright);
+      background: rgba(212, 175, 55, 0.12);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .team-info h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 5px;
+    }
+
+    .team-qual {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .team-exp {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= 7. CONTACT US & CONSULTATION ================= */
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 36px;
+      align-items: start;
+    }
+
+    .contact-info-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(16px);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .contact-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .c-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(212, 175, 55, 0.14);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .contact-item h4 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .contact-item a, .contact-item p {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      line-height: 1.45;
+    }
+
+    .contact-item a:hover {
+      color: var(--gold-bright);
+    }
+
+    .map-container {
+      margin-top: 22px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-glass);
+      height: 210px;
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      filter: invert(90%) hue-rotate(180deg) contrast(95%);
+    }
+
+    .enquiry-form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 24px;
+      padding: 36px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .enquiry-form-card h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.55rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .enquiry-form-card > p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: rgba(9, 13, 18, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+
+    .btn-submit-consult {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), #b8901e);
+      color: #090d12;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.3s;
+    }
+
+    .btn-submit-consult:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(212, 175, 55, 0.35);
+    }
+
+    /* ================= FOOTER & FLOATING BUTTONS ================= */
+    footer {
+      position: relative;
+      z-index: 10;
+      background: rgba(7, 10, 14, 0.96);
+      border-top: 1px solid var(--border-glass);
+      padding: 40px 48px 90px;
+      text-align: center;
+    }
+
+    footer p {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    .floating-bar {
+      position: fixed;
+      bottom: 18px;
+      right: 22px;
+      z-index: 98;
+      display: flex;
+      gap: 10px;
+    }
+
+    .float-btn {
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease;
+    }
+
+    .float-btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .float-call {
+      background: #ffffff;
+      color: #090d12;
+    }
+
+    .float-wa {
+      background: #25d366;
+      color: #090d12;
+    }
+
+    /* ================= PROJECT DETAIL MODAL ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #121922;
+      border: 1px solid var(--gold-dim);
+      border-radius: 24px;
+      max-width: 650px;
+      width: 100%;
+      overflow: hidden;
+      animation: fadeUpCta 0.35s ease;
+    }
+
+    .modal-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+    }
+
+    .modal-body {
+      padding: 28px;
+    }
+
+    .modal-close {
+      float: right;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    /* ================= KEYFRAMES ================= */
+    @keyframes scanBuild {
+      0% { top: 100%; opacity: 1; }
+      85% { top: 12%; opacity: 1; }
+      100% { top: 0%; opacity: 0; }
+    }
+
+    @keyframes gridFade {
+      0% { opacity: 0.9; }
+      70% { opacity: 0.4; }
+      100% { opacity: 0.08; }
+    }
+
+    @keyframes drawLogo {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes constructRise {
+      0% { clip-path: inset(100% 0 0 0); transform: translateY(45px); }
+      100% { clip-path: inset(0 0 0 0); transform: translateY(0); }
+    }
+
+    @keyframes buildStructure {
+      0% { clip-path: inset(100% 0 0 0); transform: scale(1.06) translateY(30px); }
+      100% { clip-path: inset(0 0 0 0); transform: scale(1) translateY(0); }
+    }
+
+    @keyframes fadeInSimple {
+      to { opacity: 1; }
+    }
+
+    @keyframes slideSide {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeUpCta {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideCard {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    .menu-toggle {
+      display: none;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1024px) {
+      .nav-links, .nav-actions { display: none; }
+      .menu-toggle { display: block; }
+      .navbar, .navbar.scrolled { padding: 14px 22px; }
+      .hero-bottom {
+        grid-template-columns: 1fr;
+        padding: 0 22px 34px;
+      }
+      .hero-center-cta { justify-content: flex-start; }
+      .hero-stats {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .stat-card { flex: 1 1 150px; width: auto; }
+      section.content-section { padding: 65px 22px; }
+      .contact-wrapper { grid-template-columns: 1fr; }
+      .construction-hud { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .projects-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FULL CITY SCROLL CONSTRUCTION CANVAS -->
+  <canvas id="city-construction-canvas"></canvas>
+  <div class="city-atmosphere-vignette"></div>
+
+  <!-- Live City Construction Progress HUD -->
+  <div class="construction-hud" id="constructionHud">
+    <div style="display:flex; justify-content:space-between; gap:12px;">
+      <span>CITY SKYLINE</span>
+      <strong id="hudPercent">0%</strong>
+    </div>
+    <div class="hud-bar-bg">
+      <div class="hud-bar-fill" id="hudBarFill"></div>
+    </div>
+    <span id="hudStage" style="font-size:0.65rem; color:#94a3b8;">Land &amp; Highway Base</span>
+  </div>
+
+  <!-- ================= 1. HERO SECTION ================= -->
+  <section class="hero-wrapper" id="home">
+    <div class="blueprint-grid"></div>
+    <div class="blueprint-scanline"></div>
+
+    <header class="navbar" id="navbar">
+      <a href="#home" class="brand">
+        <div class="brand-icon">
+          <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+            <path d="M8 40L24 8L40 40" stroke="#D4AF37" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 40L24 21L33 40" stroke="#F5D76E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 34H36" stroke="#D4AF37" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>KUMAR VASTU</h1>
+          <span>BUILDERS &amp; ARCHITECTS</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#why-us">Why Us</a></li>
+        <li><a href="#team">Our Team</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="#contact" class="btn-consult">
+          Free Consultation
+          <span class="arrow-circle">&#8594;</span>
+        </a>
+        <a href="tel:+919876543210" class="social-circle" title="Call Us">&#9742;</a>
+      </div>
+
+      <button class="menu-toggle" onclick="document.getElementById('contact').scrollIntoView()">&#9776;</button>
+    </header>
+
+    <div class="giant-title-box">
+      <div class="giant-word">KUMAR VASTU</div>
+      <div class="giant-subtitle">Builders • Vastu • Modern Architecture</div>
+    </div>
+
+    <div class="building-stage">
+      <img
+        src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=85"
+        alt="Kumar Vastu Builders Luxury Architecture"
+        class="building-img"
+      />
+    </div>
+    <div class="bottom-gradient"></div>
+
+    <div class="hero-bottom">
+      <div class="hero-left-info">
+        <h2>Designing spaces.<br>Elevating lives.</h2>
+        <p>100% Vastu-compliant residential &amp; commercial construction with precision engineering and transparent pricing.</p>
+        <div class="since-badge">Since 2005</div>
+      </div>
+
+      <div class="hero-center-cta">
+        <a href="#projects" class="btn-projects">
+          View Projects
+          <span class="circle-icon">&#8594;</span>
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="stat-card">
+          <h3 class="counter" data-target="20">0+</h3>
+          <p>Years of Construction &amp; Vastu Excellence</p>
+        </div>
+        <div class="stat-card">
+          <h3 class="counter" data-target="250">0+</h3>
+          <p>Residential &amp; Commercial Projects Delivered</p>
+        </div>
+        <div class="stat-card location-card">
+          <h3>Bihar, India</h3>
+          <p>Trusted Builders &amp; Developers</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN SCROLLABLE CONTENT ================= -->
+  <div class="main-content-wrapper">
+
+    <!-- ================= 3. OUR SERVICES (ALL 12 SERVICES) ================= -->
+    <section class="content-section" id="services">
+      <div class="section-header construct-reveal">
+        <div class="section-tag">&#9874; What We Build &amp; Deliver</div>
+        <h2>Our End-to-End Construction &amp; Architectural Services</h2>
+        <p>From initial Vastu-aligned 2D floor planning and structural engineering to turnkey residential and commercial execution.</p>
+      </div>
+
+      <div class="services-grid">
+        <div class="service-card construct-reveal">
+          <span class="service-num">01</span>
+          <div class="service-icon">&#127968;</div>
+          <h3>Residential Building Construction</h3>
+          <p>Turnkey independent houses, duplex villas, and multi-storey apartments built with earthquake-resistant RCC structures.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Residential Building Construction')">Request Quote &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">02</span>
+          <div class="service-icon">&#127970;</div>
+          <h3>Commercial Building Construction</h3>
+          <p>High-utility shopping complexes, office spaces, showrooms, and institutional buildings engineered for maximum footfall.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Commercial Building Construction')">Request Quote &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">03</span>
+          <div class="service-icon">&#128208;</div>
+          <h3>House Planning &amp; Designing</h3>
+          <p>100% Vastu Shastra compliant floor layouts optimizing natural sunlight, cross-ventilation, and zero wasted space.</p>
+          <a href="#contact" class="service-link" onclick="selectService('House Planning & Designing')">Request Plan &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">04</span>
+          <div class="service-icon">&#127963;</div>
+          <h3>Architectural Design</h3>
+          <p>Aesthetic and functional master planning tailored to modern Indian lifestyles, plot dimensions, and municipal bylaws.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Architectural Design')">Consult Architect &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">05</span>
+          <div class="service-icon">&#128736;</div>
+          <h3>Structural Design</h3>
+          <p>IS-code certified foundation, column, beam, and slab reinforcement detailing for decades of structural safety.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Structural Design')">Get Structural Audit &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">06</span>
+          <div class="service-icon">&#128421;</div>
+          <h3>2D &amp; 3D Elevation Design</h3>
+          <p>Photorealistic 3D front elevations, night-lighting renders, and walkthroughs before a single brick is laid on site.</p>
+          <a href="#contact" class="service-link" onclick="selectService('2D & 3D Elevation Design')">See 3D Samples &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">07</span>
+          <div class="service-icon">&#128715;</div>
+          <h3>Interior &amp; Exterior Design</h3>
+          <p>Modular kitchens, false ceilings, custom wardrobes, facade cladding, and landscaping that elevate property value.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Interior & Exterior Design')">Explore Interiors &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">08</span>
+          <div class="service-icon">&#128296;</div>
+          <h3>Renovation &amp; Remodeling</h3>
+          <p>Structural strengthening, floor extensions, modern facade makeovers, and complete home remodeling without hassle.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Renovation & Remodeling')">Book Inspection &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">09</span>
+          <div class="service-icon">&#128203;</div>
+          <h3>Project Management</h3>
+          <p>End-to-end vendor coordination, material procurement, schedule tracking, and milestone delivery under one roof.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Project Management')">Talk to Manager &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">10</span>
+          <div class="service-icon">&#129309;</div>
+          <h3>Construction Consultancy</h3>
+          <p>Expert technical &amp; Vastu guidance on plot selection, soil testing, material grade selection, and contractor vetting.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Construction Consultancy')">Book Consultation &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">11</span>
+          <div class="service-icon">&#128176;</div>
+          <h3>Estimation &amp; Costing</h3>
+          <p>Detailed Bill of Quantities (BOQ), cement-steel-brick material calculators, and bank loan valuation reports.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Estimation & Costing')">Get Cost Estimate &#8594;</a>
+        </div>
+
+        <div class="service-card construct-reveal">
+          <span class="service-num">12</span>
+          <div class="service-icon">&#128119;</div>
+          <h3>Site Supervision</h3>
+          <p>Daily on-site quality checks by qualified civil engineers ensuring accurate concrete mix, curing, and zero material wastage.</p>
+          <a href="#contact" class="service-link" onclick="selectService('Site Supervision')">Hire Supervision &#8594;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. OUR PROJECTS ================= -->
+    <section class="content-section" id="projects">
+      <div class="section-header construct-reveal">
+        <div class="section-tag">&#127959; Portfolio &amp; Landmarks</div>
+        <h2>Our Completed &amp; Ongoing Projects</h2>
+        <p>Explore our residential villas, apartments, and commercial complexes crafted with Vastu precision across Bihar.</p>
+      </div>
+
+      <div class="project-filters construct-reveal">
+        <button class="filter-btn active" data-filter="all">All Projects</button>
+        <button class="filter-btn" data-filter="completed">Completed Projects</button>
+        <button class="filter-btn" data-filter="ongoing">Ongoing Projects</button>
+        <button class="filter-btn" data-filter="residential">Residential Projects</button>
+        <button class="filter-btn" data-filter="commercial">Commercial Projects</button>
+      </div>
+
+      <div class="projects-grid" id="projectsGrid">
+        <div class="project-card construct-reveal" data-status="completed" data-category="residential">
+          <div class="project-img-wrap">
+            <img src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80" alt="Vastu Shanti Luxury Duplex">
+            <div class="project-badges">
+              <span class="badge-status badge-completed">Completed</span>
+              <span class="badge-type">Residential</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div>
+              <div class="project-loc">&#128205; Naya Bazar, Saharsa, Bihar</div>
+              <h3>Vastu Shanti Luxury Duplex</h3>
+              <p>4 BHK North-East facing Vastu-compliant modern duplex with Italian marble flooring, terrace garden, and covered parking.</p>
+              <div class="project-specs">
+                <div class="spec-item"><span>Area</span><strong>3,400 Sq.Ft</strong></div>
+                <div class="spec-item"><span>Floors</span><strong>G + 2</strong></div>
+                <div class="spec-item"><span>Year</span><strong>2025</strong></div>
+              </div>
+            </div>
+            <div class="project-footer">
+              <button class="btn-details" onclick="openProjectModal('Vastu Shanti Luxury Duplex', 'Naya Bazar, Saharsa, Bihar', 'Completed (2025)', 'Residential Duplex • 3,400 Sq.Ft', 'Complete turnkey construction including 3D elevation, structural RCC design, modular kitchen, and 100% Vastu-aligned room placements.', 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80')">View Details</button>
+              <a href="https://wa.me/919876543210?text=Hi%20Kumar%20Vastu%20Builders,%20I%20liked%20Vastu%20Shanti%20Luxury%20Duplex." target="_blank" class="btn-wa-small">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card construct-reveal" data-status="ongoing" data-category="commercial">
+          <div class="project-img-wrap">
+            <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80" alt="Kumar Business & Retail Plaza">
+            <div class="project-badges">
+              <span class="badge-status badge-ongoing">Ongoing</span>
+              <span class="badge-type">Commercial</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div>
+              <div class="project-loc">&#128205; Main Road, Madhepura, Bihar</div>
+              <h3>Kumar Business &amp; Retail Plaza</h3>
+              <p>G+4 glass-facade commercial hub featuring retail showrooms, corporate offices, high-speed lift, and basement parking.</p>
+              <div class="project-specs">
+                <div class="spec-item"><span>Area</span><strong>18,500 Sq.Ft</strong></div>
+                <div class="spec-item"><span>Floors</span><strong>B + G + 4</strong></div>
+                <div class="spec-item"><span>Status</span><strong>75% Built</strong></div>
+              </div>
+            </div>
+            <div class="project-footer">
+              <button class="btn-details" onclick="openProjectModal('Kumar Business & Retail Plaza', 'Main Road, Madhepura, Bihar', 'Ongoing (75% Structural Complete)', 'Commercial Complex • 18,500 Sq.Ft', 'Heavy-duty RCC frame structure with ACP & toughened glass elevation, fire-safety compliance, and Vastu-compliant main entrance.', 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80')">View Details</button>
+              <a href="https://wa.me/919876543210?text=Hi%20Kumar%20Vastu%20Builders,%20tell%20me%20about%20Kumar%20Business%20Plaza." target="_blank" class="btn-wa-small">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card construct-reveal" data-status="ongoing" data-category="residential">
+          <div class="project-img-wrap">
+            <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80" alt="Surya Vihar G+3 Apartments">
+            <div class="project-badges">
+              <span class="badge-status badge-ongoing">Ongoing</span>
+              <span class="badge-type">Residential</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div>
+              <div class="project-loc">&#128205; Polytechnic Chowk, Saharsa</div>
+              <h3>Surya Vihar G+3 Apartments</h3>
+              <p>Premium 2 BHK &amp; 3 BHK Vastu-certified residential apartments with 24x7 power backup, CCTV security, and landscaped sit-out.</p>
+              <div class="project-specs">
+                <div class="spec-item"><span>Units</span><strong>12 Flats</strong></div>
+                <div class="spec-item"><span>Config</span><strong>2 &amp; 3 BHK</strong></div>
+                <div class="spec-item"><span>Possession</span><strong>2027</strong></div>
+              </div>
+            </div>
+            <div class="project-footer">
+              <button class="btn-details" onclick="openProjectModal('Surya Vihar G+3 Apartments', 'Polytechnic Chowk, Saharsa, Bihar', 'Ongoing (Booking Open)', 'Residential Apartments • 2 & 3 BHK', 'Spacious Vastu-planned 2 & 3 BHK flats with earthquake-resistant frame, branded sanitaryware, and dedicated parking.', 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80')">View Details</button>
+              <a href="https://wa.me/919876543210?text=Hi%20Kumar%20Vastu%20Builders,%20I%20want%20details%20for%20Surya%20Vihar%20Apartments." target="_blank" class="btn-wa-small">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-card construct-reveal" data-status="completed" data-category="commercial">
+          <div class="project-img-wrap">
+            <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80" alt="Mithila Multi-Speciality Center">
+            <div class="project-badges">
+              <span class="badge-status badge-completed">Completed</span>
+              <span class="badge-type">Commercial</span>
+            </div>
+          </div>
+          <div class="project-body">
+            <div>
+              <div class="project-loc">&#128205; Gangjala Chowk, Saharsa</div>
+              <h3>Mithila Multi-Speciality Center</h3>
+              <p>Purpose-built healthcare &amp; diagnostic building with stretcher-friendly ramps, acoustic interiors, and energy-efficient HVAC.</p>
+              <div class="project-specs">
+                <div class="spec-item"><span>Area</span><strong>9,200 Sq.Ft</strong></div>
+                <div class="spec-item"><span>Floors</span><strong>G + 3</strong></div>
+                <div class="spec-item"><span>Year</span><strong>2024</strong></div>
+              </div>
+            </div>
+            <div class="project-footer">
+              <button class="btn-details" onclick="openProjectModal('Mithila Multi-Speciality Center', 'Gangjala Chowk, Saharsa, Bihar', 'Completed (2024)', 'Commercial Healthcare • 9,200 Sq.Ft', 'Turnkey architectural planning, structural execution, and interior fit-out delivered 15 days ahead of schedule.', 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=900&q=80')">View Details</button>
+              <a href="https://wa.me/919876543210?text=Hi%20Kumar%20Vastu%20Builders,%20inquiry%20about%20commercial%20construction." target="_blank" class="btn-wa-small">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. WHY CHOOSE US (ALL 6 POINTS) ================= -->
+    <section class="content-section" id="why-us">
+      <div class="section-header construct-reveal">
+        <div class="section-tag">&#9733; The Kumar Vastu Advantage</div>
+        <h2>Why Families &amp; Businesses Choose Us</h2>
+        <p>We combine traditional Vastu wisdom with modern structural engineering so your investment stands strong for generations.</p>
+      </div>
+
+      <div class="why-grid">
+        <div class="why-card construct-reveal">
+          <div class="why-badge">01</div>
+          <div>
+            <h3>Experienced Professionals</h3>
+            <p>20+ years of combined leadership from senior civil engineers, Vastu consultants, and licensed architects.</p>
+          </div>
+        </div>
+
+        <div class="why-card construct-reveal">
+          <div class="why-badge">02</div>
+          <div>
+            <h3>Quality Construction</h3>
+            <p>Strict 50+ point quality checklist using Grade-A TMT bars, OPC/PPC branded cement, and lab-tested aggregates.</p>
+          </div>
+        </div>
+
+        <div class="why-card construct-reveal">
+          <div class="why-badge">03</div>
+          <div>
+            <h3>Modern Technology</h3>
+            <p>3D BIM modeling, laser leveling, concrete slump testing, and digital progress tracking for zero guesswork.</p>
+          </div>
+        </div>
+
+        <div class="why-card construct-reveal">
+          <div class="why-badge">04</div>
+          <div>
+            <h3>Transparent Pricing</h3>
+            <p>Itemized BOQ contracts with zero hidden charges—every brand, material grade, and stage payment is written upfront.</p>
+          </div>
+        </div>
+
+        <div class="why-card construct-reveal">
+          <div class="why-badge">05</div>
+          <div>
+            <h3>Timely Project Completion</h3>
+            <p>Milestone-based bar charts and dedicated site supervisors ensure your keys are handed over on the promised date.</p>
+          </div>
+        </div>
+
+        <div class="why-card construct-reveal">
+          <div class="why-badge">06</div>
+          <div>
+            <h3>Professional Planning</h3>
+            <p>Scientific space optimization blending 100% Vastu Shastra principles with natural light, airflow, and modern aesthetics.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. OUR TEAM ================= -->
+    <section class="content-section" id="team">
+      <div class="section-header construct-reveal">
+        <div class="section-tag">&#128101; Leadership &amp; Experts</div>
+        <h2>Meet Our Engineering &amp; Design Team</h2>
+        <p>Qualified specialists overseeing every blueprint, structural calculation, and on-site pour.</p>
+      </div>
+
+      <div class="team-grid">
+        <div class="team-card construct-reveal">
+          <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=600&q=80" alt="Principal Architect" class="team-photo">
+          <div class="team-info">
+            <span class="team-role">Principal Architect</span>
+            <h3>Ar. Rajesh Kumar</h3>
+            <p class="team-qual">B.Arch (COA Registered), Vastu Specialist</p>
+            <p class="team-exp">18+ Years in Residential &amp; Commercial Design</p>
+          </div>
+        </div>
+
+        <div class="team-card construct-reveal">
+          <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80" alt="Senior Civil Engineer" class="team-photo">
+          <div class="team-info">
+            <span class="team-role">Senior Civil Engineer</span>
+            <h3>Er. Priya Sharma</h3>
+            <p class="team-qual">M.Tech (Structural Engineering)</p>
+            <p class="team-exp">12+ Years in Seismic RCC &amp; Foundation Design</p>
+          </div>
+        </div>
+
+        <div class="team-card construct-reveal">
+          <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80" alt="Project Manager" class="team-photo">
+          <div class="team-info">
+            <span class="team-role">Project Manager</span>
+            <h3>Er. Amitabh Verma</h3>
+            <p class="team-qual">B.Tech Civil, PMP Certified</p>
+            <p class="team-exp">14+ Years in Turnkey Execution &amp; Costing</p>
+          </div>
+        </div>
+
+        <div class="team-card construct-reveal">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="Lead Site Engineer" class="team-photo">
+          <div class="team-info">
+            <span class="team-role">Lead Site Engineer</span>
+            <h3>Er. Vikash Anand</h3>
+            <p class="team-qual">B.E. Civil Engineering</p>
+            <p class="team-exp">9+ Years in On-Site Quality &amp; Supervision</p>
+          </div>
+        </div>
+
+        <div class="team-card construct-reveal">
+          <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=80" alt="3D & Interior Designer" class="team-photo">
+          <div class="team-info">
+            <span class="team-role">3D &amp; Interior Designer</span>
+            <h3>Neha Kumari</h3>
+            <p class="team-qual">B.Des (Interior &amp; Spatial Design)</p>
+            <p class="team-exp">8+ Years in 3D Elevations &amp; Luxury Interiors</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 7. CONTACT US & CONSULTATION ================= -->
+    <section class="content-section" id="contact">
+      <div class="section-header construct-reveal">
+        <div class="section-tag">&#128222; Start Your Project</div>
+        <h2>Contact Us &amp; Book a Free Consultation</h2>
+        <p>Have a plot or commercial project in mind? Visit our office or send your requirements directly to our engineering team.</p>
+      </div>
+
+      <div class="contact-wrapper">
+        <div class="contact-info-box construct-reveal">
+          <div class="contact-item">
+            <div class="c-icon">&#128222;</div>
+            <div>
+              <h4>Phone Number</h4>
+              <a href="tel:+919876543210">+91 98765 43210</a> / <a href="tel:+919123456789">+91 91234 56789</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="c-icon">&#128172;</div>
+            <div>
+              <h4>WhatsApp Direct</h4>
+              <a href="https://wa.me/919876543210?text=Hello%20Kumar%20Vastu%20Builders,%20I%20need%20a%20free%20consultation." target="_blank">+91 98765 43210 (Chat Now &#8594;)</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="c-icon">&#9993;</div>
+            <div>
+              <h4>Business Email</h4>
+              <a href="mailto:info@kumarvastubuilders.com">info@kumarvastubuilders.com</a>
+            </div>
+          </div>
+
+          <div class="contact-item">
+            <div class="c-icon">&#128205;</div>
+            <div>
+              <h4>Office Address</h4>
+              <p>2nd Floor, Vastu Plaza, Naya Bazar, Near Shankar Chowk, Saharsa, Bihar – 852201</p>
+            </div>
+          </div>
+
+          <div class="map-container">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d28674.73977315654!2d86.5786!3d25.8805!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39ee3ea6f1747141%3A0x8f8a4b252d52c2b2!2sSaharsa%2C%20Bihar!5e0!3m2!1sen!2sin!4v1700000000000"
+              allowfullscreen=""
+              loading="lazy">
+            </iframe>
+          </div>
+        </div>
+
+        <div class="enquiry-form-card construct-reveal">
+          <h3>Request Free Consultation &amp; Estimate</h3>
+          <p>Fill out your plot or project details below—our engineer will connect with you on WhatsApp/Call within 2 hours.</p>
+
+          <form id="consultationForm" onsubmit="sendWhatsAppEnquiry(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Your Full Name *</label>
+                <input type="text" id="custName" placeholder="e.g. Rakesh Singh" required>
+              </div>
+
+              <div class="form-group">
+                <label>Phone / WhatsApp Number *</label>
+                <input type="tel" id="custPhone" placeholder="e.g. 9876543210" required>
+              </div>
+
+              <div class="form-group">
+                <label>Service Required *</label>
+                <select id="custService" required>
+                  <option value="Residential Building Construction">Residential Building Construction</option>
+                  <option value="Commercial Building Construction">Commercial Building Construction</option>
+                  <option value="House Planning & Designing">House Planning &amp; Designing (Vastu)</option>
+                  <option value="Architectural Design">Architectural Design</option>
+                  <option value="Structural Design">Structural Design</option>
+                  <option value="2D & 3D Elevation Design">2D &amp; 3D Elevation Design</option>
+                  <option value="Interior & Exterior Design">Interior &amp; Exterior Design</option>
+                  <option value="Renovation & Remodeling">Renovation &amp; Remodeling</option>
+                  <option value="Project Management">Project Management</option>
+                  <option value="Construction Consultancy">Construction Consultancy</option>
+                  <option value="Estimation & Costing">Estimation &amp; Costing</option>
+                  <option value="Site Supervision">Site Supervision</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Plot Size / City Location</label>
+                <input type="text" id="custPlot" placeholder="e.g. 30x50 ft, Saharsa">
+              </div>
+
+              <div class="form-group full">
+                <label>Project Requirements / Message</label>
+                <textarea id="custMsg" rows="4" placeholder="Tell us about floors (G+1, G+2), budget, or Vastu preferences..."></textarea>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-submit-consult">
+              <span>Send Free Consultation Request via WhatsApp</span>
+              <span>&#8594;</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <h3 style="font-family:'Cinzel',serif; color:#fff; letter-spacing:2px; margin-bottom:8px;">KUMAR VASTU BUILDERS</h3>
+    <p>Residential &amp; Commercial Construction • Vastu Planning • Structural &amp; 3D Design</p>
+    <p style="margin-top:12px; font-size:0.76rem;">&copy; 2026 Kumar Vastu Builders. All Rights Reserved.</p>
+  </footer>
+
+  <!-- Floating Quick Call & WhatsApp Bar -->
+  <div class="floating-bar">
+    <a href="tel:+919876543210" class="float-btn float-call">&#9742; Call Now</a>
+    <a href="https://wa.me/919876543210?text=Hello%20Kumar%20Vastu%20Builders,%20I%20want%20a%20free%20construction%20consultation." target="_blank" class="float-btn float-wa">&#128172; WhatsApp</a>
+  </div>
+
+  <!-- Project Details Modal -->
+  <div class="modal-overlay" id="projectModal" onclick="if(event.target===this) closeProjectModal()">
+    <div class="modal-card">
+      <img id="modalImg" src="" alt="Project Photo">
+      <div class="modal-body">
+        <button class="modal-close" onclick="closeProjectModal()">&times;</button>
+        <span id="modalStatus" class="badge-status badge-completed" style="margin-bottom:10px; display:inline-block;">Completed</span>
+        <h3 id="modalTitle" style="font-size:1.45rem; margin-bottom:6px;">Project Title</h3>
+        <p id="modalLoc" style="color:var(--gold-bright); font-size:0.85rem; margin-bottom:12px;">Location</p>
+        <p id="modalSpecs" style="font-size:0.85rem; color:#cbd5e1; font-weight:600; margin-bottom:10px;">Specs</p>
+        <p id="modalDesc" style="font-size:0.9rem; color:var(--text-muted); line-height:1.6; margin-bottom:20px;">Description</p>
+        <a id="modalWaLink" href="#" target="_blank" class="btn-submit-consult" style="text-decoration:none;">Get Floor Plan &amp; Cost on WhatsApp &#8594;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT: REALISTIC FULL-CITY SKYLINE ENGINE + DUST & DEBRIS ================= -->
+  <script>
+    /* 1. Navbar Scroll & Hero Counters */
+    window.addEventListener("scroll", () => {
+      const nav = document.getElementById("navbar");
+      if (window.scrollY > 50) nav.classList.add("scrolled");
+      else nav.classList.remove("scrolled");
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const counters = document.querySelectorAll(".counter");
+      setTimeout(() => {
+        counters.forEach(counter => {
+          const target = +counter.getAttribute("data-target");
+          let count = 0;
+          const speed = Math.ceil(target / 40);
+          const updateCount = () => {
+            count += speed;
+            if (count < target) {
+              counter.innerText = count + "+";
+              requestAnimationFrame(updateCount);
+            } else {
+              counter.innerText = target + "+";
+            }
+          };
+          updateCount();
+        });
+      }, 1500);
+    });
+
+    /* 2. Reveal on Scroll Observer */
+    const revealEls = document.querySelectorAll(".construct-reveal");
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("built");
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* 3. Project Category Filter */
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const projectCards = document.querySelectorAll(".project-card");
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.getAttribute("data-filter");
+
+        projectCards.forEach(card => {
+          const status = card.getAttribute("data-status");
+          const cat = card.getAttribute("data-category");
+          if (filter === "all" || filter === status || filter === cat) {
+            card.style.display = "flex";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      });
+    });
+
+    /* 4. Project Modal Controls */
+    function openProjectModal(title, loc, status, specs, desc, img) {
+      document.getElementById("modalTitle").innerText = title;
+      document.getElementById("modalLoc").innerText = "📍 " + loc;
+      document.getElementById("modalStatus").innerText = status;
+      document.getElementById("modalSpecs").innerText = specs;
+      document.getElementById("modalDesc").innerText = desc;
+      document.getElementById("modalImg").src = img;
+      document.getElementById("modalWaLink").href =
+        `https://wa.me/919876543210?text=${encodeURIComponent("Hello Kumar Vastu Builders, I want details & estimate for project: " + title)}`;
+      document.getElementById("projectModal").classList.add("open");
+    }
+
+    function closeProjectModal() {
+      document.getElementById("projectModal").classList.remove("open");
+    }
+
+    /* 5. Auto-select Service into Consultation Form */
+    function selectService(serviceName) {
+      const dropdown = document.getElementById("custService");
+      if (dropdown) dropdown.value = serviceName;
+    }
+
+    /* 6. Send Consultation Form via WhatsApp */
+    function sendWhatsAppEnquiry(e) {
+      e.preventDefault();
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const service = document.getElementById("custService").value;
+      const plot = document.getElementById("custPlot").value.trim() || "Not specified";
+      const msg = document.getElementById("custMsg").value.trim() || "Need free consultation.";
+
+      const whatsappText =
+        `*New Consultation Request - Kumar Vastu Builders*%0A` +
+        `------------------------------------%0A` +
+        `*Name:* ${encodeURIComponent(name)}%0A` +
+        `*Phone:* ${encodeURIComponent(phone)}%0A` +
+        `*Service:* ${encodeURIComponent(service)}%0A` +
+        `*Plot / Location:* ${encodeURIComponent(plot)}%0A` +
+        `*Details:* ${encodeURIComponent(msg)}`;
+
+      window.open(`https://wa.me/919876543210?text=${whatsappText}`, "_blank");
+    }
+
+    /* =========================================================================
+       7. REALISTIC MULTI-BLOCK CITY SKYLINE ENGINE (SCROLL + DUST + DEBRIS)
+       ========================================================================= */
+    const canvas = document.getElementById("city-construction-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let W, H;
+    let cityBlocks = [];
+    let streetLamps = [];
+    let trees = [];
+
+    // Deterministic seeded PRNG so city layout is clean & architectural
+    function createSeededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function generateCityLayout() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+
+      const rand = createSeededRandom(20261122);
+      const groundY = H - 28;
+      const maxSkylineH = H * 0.62;
+
+      cityBlocks = [];
+      streetLamps = [];
+      trees = [];
+
+      // Build multi-block city across full width (back & front architectural blocks)
+      const blockCount = W < 640 ? 9 : (W < 1100 ? 15 : 22);
+      const totalSpan = W + 80;
+      const startX = -40;
+      const avgW = totalSpan / blockCount;
+
+      for (let i = 0; i < blockCount; i++) {
+        // Center-ish & alternating blocks rise taller like a real metro/city skyline
+        const centerDist = Math.abs((i + 0.5) / blockCount - 0.52);
+        const skylineEnvelope = Math.max(0.28, 1.05 - centerDist * 1.15);
+        const randomFactor = 0.55 + rand() * 0.75;
+
+        const bWidth = Math.max(46, avgW * (0.82 + rand() * 0.28));
+        const bHeight = Math.min(maxSkylineH, (H * 0.16 + rand() * H * 0.34) * skylineEnvelope * randomFactor);
+        const bX = startX + i * avgW;
+
+        // Each building starts rising at a staggered scroll window so whole city grows organically
+        const startP = Math.max(0.02, Math.min(0.65, (i / blockCount) * 0.42 + rand() * 0.12));
+        const endP = Math.min(1.0, startP + 0.34 + rand() * 0.22);
+
+        const archType = i % 4; // 0: Glass Tower, 1: Stepped Commercial, 2: Modern Residential, 3: Podium + Tower
+        const floors = Math.max(3, Math.floor(bHeight / 18));
+
+        // Window lit pattern
+        const litMap = [];
+        for (let f = 0; f < floors; f++) {
+          const row = [];
+          for (let c = 0; c < 8; c++) {
+            row.push(rand() > 0.68);
+          }
+          litMap.push(row);
+        }
+
+        cityBlocks.push({
+          x: bX,
+          yGround: groundY,
+          width: bWidth,
+          height: bHeight,
+          startP,
+          endP,
+          archType,
+          floors,
+          litMap,
+          hasCrane: (i % 3 === 1),
+          hasSpire: (bHeight > maxSkylineH * 0.72),
+          depthShade: 0.78 + rand() * 0.22
+        });
+      }
+
+      // Street lamps along the city avenue
+      const lampSpacing = W < 640 ? 120 : 165;
+      for (let lx = 30; lx < W - 20; lx += lampSpacing) {
+        streetLamps.push({
+          x: lx,
+          y: groundY - 4,
+          appearP: Math.min(0.85, (lx / W) * 0.65 + 0.08)
+        });
+      }
+
+      // Urban boulevard trees
+      const treeSpacing = W < 640 ? 95 : 130;
+      for (let tx = 65; tx < W - 30; tx += treeSpacing) {
+        if (rand() > 0.35) {
+          trees.push({
+            x: tx,
+            y: groundY - 4,
+            radius: 10 + rand() * 8,
+            appearP: Math.min(0.88, (tx / W) * 0.7 + 0.05)
+          });
+        }
+      }
+    }
+
+    window.addEventListener("resize", generateCityLayout);
+    generateCityLayout();
+
+    /* Dust, Debris & Sparks Particle System */
+    const particles = [];
+
+    class CityParticle {
+      constructor(x, y, type, scrollDelta) {
+        this.x = x;
+        this.y = y;
+        this.type = type; // 'dust', 'debris', 'spark'
+        this.vx = (Math.random() - 0.5) * (type === 'spark' ? 6 : 3.4);
+        this.vy = scrollDelta > 0
+          ? (Math.random() * -2.6 - 0.6)  // Dust & sparks lift upward while constructing
+          : (Math.random() * 4.0 + 1.5);  // Concrete/brick debris falls down when reversing
+        this.gravity = type === 'debris' ? 0.16 : (type === 'spark' ? 0.09 : -0.015);
+        this.size = type === 'dust' ? (Math.random() * 18 + 8) : (Math.random() * 4.5 + 2);
+        this.alpha = type === 'dust' ? 0.34 : 0.95;
+        this.decay = type === 'dust' ? 0.0065 : 0.02;
+        this.rotation = Math.random() * Math.PI * 2;
+        this.rotSpeed = (Math.random() - 0.5) * 0.18;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.vy += this.gravity;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+        this.rotation += this.rotSpeed;
+      }
+
+      draw(ctx) {
+        if (this.alpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.alpha);
+
+        if (this.type === 'dust') {
+          const grad = ctx.createRadialGradient(this.x, this.y, 1, this.x, this.y, this.size);
+          grad.addColorStop(0, "rgba(222, 198, 148, 0.58)");
+          grad.addColorStop(0.6, "rgba(170, 152, 118, 0.22)");
+          grad.addColorStop(1, "rgba(120, 110, 95, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (this.type === 'debris') {
+          ctx.translate(this.x, this.y);
+          ctx.rotate(this.rotation);
+          ctx.fillStyle = Math.random() > 0.45 ? "#b97a45" : "#64748b";
+          ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size * 0.65);
+        } else if (this.type === 'spark') {
+          ctx.fillStyle = "#fde047";
+          ctx.shadowColor = "#f59e0b";
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
+    function getScrollProgress() {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) return 0;
+      return Math.min(1, Math.max(0, window.scrollY / docHeight));
+    }
+
+    let lastScrollY = window.scrollY;
+    let smoothProgress = 0;
+
+    window.addEventListener("scroll", () => {
+      const currentScroll = window.scrollY;
+      const delta = currentScroll - lastScrollY;
+      lastScrollY = currentScroll;
+
+      const progress = getScrollProgress();
+      if (Math.abs(delta) > 1 && progress > 0.02) {
+        const groundY = H - 28;
+        const burstCount = Math.min(26, Math.ceil(Math.abs(delta) * 0.55));
+
+        for (let i = 0; i < burstCount; i++) {
+          const blk = cityBlocks[Math.floor(Math.random() * cityBlocks.length)];
+          if (!blk) continue;
+          const localP = Math.min(1, Math.max(0, (progress - blk.startP) / (blk.endP - blk.startP)));
+          if (localP <= 0.02) continue;
+
+          const activeY = blk.yGround - blk.height * localP;
+          const px = blk.x + Math.random() * blk.width;
+          const py = activeY + (Math.random() - 0.5) * 16;
+
+          particles.push(new CityParticle(px, py, 'dust', delta));
+          if (i % 2 === 0) {
+            particles.push(new CityParticle(px, py, 'debris', delta));
+          }
+          if (i % 5 === 0 && delta > 0) {
+            particles.push(new CityParticle(px, py, 'spark', delta));
+          }
+        }
+
+        // Also kick up road/construction dust along the ground avenue
+        for (let d = 0; d < 3; d++) {
+          particles.push(new CityParticle(Math.random() * W, groundY - 4, 'dust', delta));
+        }
+      }
+    });
+
+    /* Draw Realistic Architectural Building Block */
+    function drawArchitecturalBlock(blk, globalProgress) {
+      const localP = Math.min(1, Math.max(0, (globalProgress - blk.startP) / (blk.endP - blk.startP)));
+      if (localP <= 0.01) return;
+
+      const currentH = blk.height * localP;
+      const x = blk.x;
+      const w = blk.width;
+      const yBottom = blk.yGround;
+      const yTop = yBottom - currentH;
+
+      ctx.save();
+
+      // 3D Side Facade Depth (right side shadow panel)
+      const sideDepth = Math.min(12, w * 0.14);
+      const mainW = w - sideDepth;
+
+      // Front Facade Gradient (architectural slate/charcoal glass & concrete)
+      const frontGrad = ctx.createLinearGradient(x, yTop, x + mainW, yBottom);
+      frontGrad.addColorStop(0, `rgba(30, 41, 56, ${0.72 * blk.depthShade})`);
+      frontGrad.addColorStop(0.55, `rgba(17, 24, 34, ${0.84 * blk.depthShade})`);
+      frontGrad.addColorStop(1, `rgba(10, 15, 22, ${0.92 * blk.depthShade})`);
+
+      ctx.fillStyle = frontGrad;
+      ctx.fillRect(x, yTop, mainW, currentH);
+
+      // 3D Side Return Wall (gives real architectural volume, not flat cartoon box)
+      const sideGrad = ctx.createLinearGradient(x + mainW, yTop, x + w, yTop);
+      sideGrad.addColorStop(0, "rgba(9, 13, 19, 0.92)");
+      sideGrad.addColorStop(1, "rgba(212, 175, 55, 0.12)");
+      ctx.fillStyle = sideGrad;
+      ctx.fillRect(x + mainW, yTop, sideDepth, currentH);
+
+      // Architectural Outer Frame & Gold Edge Accent
+      ctx.strokeStyle = localP < 0.99 ? "rgba(245, 215, 110, 0.55)" : "rgba(212, 175, 55, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, yTop, mainW, currentH);
+
+      // Floor Slabs & Curtain Wall Windows
+      const floorH = blk.height / blk.floors;
+      const builtFloors = Math.floor(currentH / floorH);
+      const cols = Math.max(2, Math.min(6, Math.floor(mainW / 15)));
+      const padX = 5;
+      const gapX = 3;
+      const winW = (mainW - padX * 2 - gapX * (cols - 1)) / cols;
+      const winH = Math.max(3, floorH * 0.52);
+
+      for (let f = 0; f <= builtFloors && f < blk.floors; f++) {
+        const fy = yBottom - (f + 1) * floorH;
+        if (fy < yTop - floorH) continue;
+
+        const clippedTop = Math.max(fy, yTop);
+        const clippedBottom = Math.min(fy + floorH, yBottom);
+        if (clippedBottom <= clippedTop) continue;
+
+        // Horizontal slab beam line
+        ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
+        ctx.fillRect(x, clippedTop, mainW, 1.3);
+
+        // Windows on completed portion of floor
+        if (clippedBottom - clippedTop > winH * 0.7) {
+          const wy = clippedTop + (floorH - winH) * 0.55;
+          const wh = Math.min(winH, clippedBottom - wy - 1);
+          if (wh > 1.5) {
+            for (let c = 0; c < cols; c++) {
+              const wx = x + padX + c * (winW + gapX);
+              const isLit = blk.litMap[f] && blk.litMap[f][c];
+
+              if (blk.archType === 0) {
+                // Sleek glass curtain facade
+                ctx.fillStyle = isLit
+                  ? "rgba(245, 215, 110, 0.34)"
+                  : "rgba(125, 211, 252, 0.14)";
+              } else if (blk.archType === 1) {
+                // Warm commercial office glazing
+                ctx.fillStyle = isLit
+                  ? "rgba(251, 191, 36, 0.30)"
+                  : "rgba(148, 163, 184, 0.12)";
+              } else {
+                // Residential recessed balcony/window panes
+                ctx.fillStyle = isLit
+                  ? "rgba(253, 224, 71, 0.28)"
+                  : "rgba(226, 232, 240, 0.10)";
+              }
+
+              ctx.fillRect(wx, wy, winW, wh);
+            }
+          }
+        }
+      }
+
+      // Active Construction Scaffolding & Rebar at Top Edge
+      if (localP < 0.985) {
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.75)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x - 2, yTop);
+        ctx.lineTo(x + mainW + 2, yTop);
+        ctx.stroke();
+
+        // Rebar vertical rods
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.65)";
+        ctx.lineWidth = 1;
+        for (let r = 1; r < 5; r++) {
+          const rx = x + (mainW / 5) * r;
+          ctx.beginPath();
+          ctx.moveTo(rx, yTop);
+          ctx.lineTo(rx, yTop - 8);
+          ctx.stroke();
+        }
+
+        // Tower Crane on select blocks while under construction
+        if (blk.hasCrane && localP > 0.12 && localP < 0.92) {
+          const mastX = x + mainW * 0.5;
+          const mastTop = yTop - 34;
+          ctx.strokeStyle = "rgba(245, 215, 110, 0.72)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(mastX, yTop);
+          ctx.lineTo(mastX, mastTop);
+          ctx.moveTo(mastX - 18, mastTop + 4);
+          ctx.lineTo(mastX + mainW * 0.85, mastTop + 4);
+          ctx.stroke();
+        }
+      } else if (blk.hasSpire) {
+        // Architectural Crown Spire when block finishes
+        const cx = x + mainW * 0.5;
+        ctx.strokeStyle = "rgba(245, 215, 110, 0.75)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, yTop);
+        ctx.lineTo(cx, yTop - 22);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawCityBaseAndStreet(progress) {
+      if (progress <= 0.01) return;
+      const groundY = H - 28;
+      const roadW = W * Math.min(1, progress * 1.4);
+
+      ctx.save();
+
+      // Sidewalk / Curb
+      ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+      ctx.fillRect(0, groundY - 4, roadW, 6);
+
+      // Gold edge trim along sidewalk
+      ctx.fillStyle = "rgba(212, 175, 55, 0.45)";
+      ctx.fillRect(0, groundY - 4, roadW, 1.5);
+
+      // City Roadway
+      ctx.fillStyle = "rgba(9, 13, 18, 0.95)";
+      ctx.fillRect(0, groundY + 2, roadW, 26);
+
+      // Dashed Road Divider
+      ctx.strokeStyle = "rgba(245, 215, 110, 0.35)";
+      ctx.setLineDash([16, 14]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY + 15);
+      ctx.lineTo(roadW, groundY + 15);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Urban Trees
+      trees.forEach(t => {
+        const tp = Math.min(1, Math.max(0, (progress - t.appearP) / 0.2));
+        if (tp <= 0) return;
+        const r = t.radius * tp;
+        ctx.fillStyle = "rgba(120, 83, 52, 0.8)";
+        ctx.fillRect(t.x - 1.5, t.y - r * 1.4, 3, r * 1.4);
+
+        ctx.fillStyle = "rgba(34, 139, 94, 0.52)";
+        ctx.beginPath();
+        ctx.arc(t.x, t.y - r * 1.8, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Street Lamps with soft warm glow
+      streetLamps.forEach(l => {
+        const lp = Math.min(1, Math.max(0, (progress - l.appearP) / 0.2));
+        if (lp <= 0) return;
+        const poleH = 26 * lp;
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.65)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y);
+        ctx.lineTo(l.x, l.y - poleH);
+        ctx.lineTo(l.x + 6 * lp, l.y - poleH);
+        ctx.stroke();
+
+        if (lp > 0.7) {
+          const glow = ctx.createRadialGradient(l.x + 6 * lp, l.y - poleH, 1, l.x + 6 * lp, l.y - poleH, 22);
+          glow.addColorStop(0, "rgba(253, 224, 71, 0.55)");
+          glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(l.x + 6 * lp, l.y - poleH, 22, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      ctx.restore();
+    }
+
+    function animateCity() {
+      ctx.clearRect(0, 0, W, H);
+
+      const targetProgress = getScrollProgress();
+      smoothProgress += (targetProgress - smoothProgress) * 0.11;
+
+      // Update HUD
+      const pct = Math.round(smoothProgress * 100);
+      const hudPercent = document.getElementById("hudPercent");
+      const hudBarFill = document.getElementById("hudBarFill");
+      const hudStage = document.getElementById("hudStage");
+      if (hudPercent) {
+        hudPercent.innerText = pct + "%";
+        hudBarFill.style.width = pct + "%";
+        if (pct < 12) hudStage.innerText = "Land & Highway Base";
+        else if (pct < 38) hudStage.innerText = "Foundations & Sub-Structures";
+        else if (pct < 68) hudStage.innerText = "Towers & Commercial Blocks";
+        else if (pct < 92) hudStage.innerText = "Glass Facades & Street Lamps";
+        else hudStage.innerText = "Smart Vastu City Ready";
+      }
+
+      // Draw Road, Trees & Street Lamps
+      drawCityBaseAndStreet(smoothProgress);
+
+      // Draw All City Blocks Rising & Constructing
+      for (let i = 0; i < cityBlocks.length; i++) {
+        drawArchitecturalBlock(cityBlocks[i], smoothProgress);
+      }
+
+      // Update & Draw Dust Clouds, Brick Debris & Welding Sparks
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw(ctx);
+        if (particles[i].alpha <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(animateCity);
+    }
+
+    animateCity();
+  </script>
+</body>
+</html>
