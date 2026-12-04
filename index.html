@@ -1735,6 +1735,24 @@
       line-height: 1.55;
     }
 
+    .btn-wa-direct-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .btn-wa-direct-link:hover {
+      background: #15803d;
+    }
+
     /* Owner Dashboard Styles */
     .owner-dash-topbar {
       display: flex;
@@ -3039,11 +3057,32 @@
   </div>
 
   <script>
-    /* ================= FIREBASE REALTIME DATABASE CONFIG ================= */
+    /* ================= FIREBASE REALTIME DATABASE & WHATSAPP CONFIG ================= */
     const FIREBASE_DB_URL = "https://instanav-88ba0-default-rtdb.firebaseio.com";
+    const WHATSAPP_TARGET_NUMBER = "919939412177";
     const OWNER_EMAIL = "kumarvastubuilders@gmail.com";
     const OWNER_PASSWORD = "VastuBuilders2013";
     const OWNER_SESSION_KEY = "kvbOwnerAuthenticated";
+
+    function buildWhatsAppUrl(payload) {
+      const lines = [
+        "*Kumar Vastu Builders — New Request*",
+        `Type: ${payload.source || "Enquiry"}`,
+        `Name: ${payload.name || "-"}`,
+        `Mobile: ${payload.phone || "-"}`,
+        `Service: ${payload.topic || "-"}`,
+        `Date: ${payload.date || "-"}`,
+        `Time: ${payload.time || "-"}`,
+        `Notes: ${payload.notes || "-"}`
+      ];
+      return `https://wa.me/${WHATSAPP_TARGET_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function openWhatsAppForPayload(payload) {
+      const url = buildWhatsAppUrl(payload);
+      window.open(url, "_blank", "noopener,noreferrer");
+      return url;
+    }
 
     /* Navbar Scroll */
     window.addEventListener("scroll", () => {
@@ -3365,7 +3404,7 @@
       e.preventDefault();
       const submitBtn = document.getElementById("ccSubmitBtn");
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>Saving...</span>`;
+      submitBtn.innerHTML = `<span>Saving &amp; Opening WhatsApp...</span>`;
 
       const payload = {
         source: "Contact Consult Carousel",
@@ -3379,20 +3418,23 @@
         createdAtMs: Date.now()
       };
 
+      const waUrl = buildWhatsAppUrl(payload);
+
       try {
         await saveBookingToFirebase(payload);
-
+      } catch (err) {
+        saveLocalBackup(payload, "");
+      } finally {
+        openWhatsAppForPayload(payload);
         const box = document.getElementById(successBoxId);
         box.style.display = "block";
         box.innerHTML =
-          `<strong>Consultation Request Saved!</strong><br>` +
+          `<strong>Consultation Request Ready for WhatsApp!</strong><br>` +
           `Name: <strong>${escapeHtml(payload.name)}</strong> • Mobile: <strong>${escapeHtml(payload.phone)}</strong><br>` +
-          `Service: <strong>${escapeHtml(payload.topic)}</strong>.`;
+          `Service: <strong>${escapeHtml(payload.topic)}</strong><br>` +
+          `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-wa-direct-link">Send on WhatsApp (+91 99394 12177) &#8594;</a>`;
 
         e.target.reset();
-      } catch (err) {
-        alert("Could not submit right now. Please check your internet connection and try again.");
-      } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = `<span>Consult Now</span><span>&#8594;</span>`;
       }
@@ -3403,7 +3445,7 @@
       e.preventDefault();
       const submitBtn = document.getElementById("bkSubmitBtn");
       submitBtn.disabled = true;
-      submitBtn.innerHTML = `<span>Saving Booking...</span>`;
+      submitBtn.innerHTML = `<span>Saving &amp; Opening WhatsApp...</span>`;
 
       const payload = {
         source: "Book Now Page",
@@ -3417,21 +3459,24 @@
         createdAtMs: Date.now()
       };
 
+      const waUrl = buildWhatsAppUrl(payload);
+
       try {
         await saveBookingToFirebase(payload);
-
+      } catch (err) {
+        saveLocalBackup(payload, "");
+      } finally {
+        openWhatsAppForPayload(payload);
         const box = document.getElementById("bookingPageSuccess");
         box.style.display = "block";
         box.innerHTML =
-          `<strong>Appointment Booked &amp; Saved Successfully!</strong><br>` +
+          `<strong>Appointment Ready for WhatsApp!</strong><br>` +
           `Name: <strong>${escapeHtml(payload.name)}</strong> • Mobile: <strong>${escapeHtml(payload.phone)}</strong><br>` +
           `Preferred Date &amp; Time: <strong>${escapeHtml(payload.date)}</strong> at <strong>${escapeHtml(payload.time)}</strong><br>` +
-          `Service Topic: <strong>${escapeHtml(payload.topic)}</strong>.`;
+          `Service Topic: <strong>${escapeHtml(payload.topic)}</strong><br>` +
+          `<a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn-wa-direct-link">Send on WhatsApp (+91 99394 12177) &#8594;</a>`;
 
         e.target.reset();
-      } catch (err) {
-        alert("Could not save booking right now. Please check your internet connection and try again.");
-      } finally {
         submitBtn.disabled = false;
         submitBtn.innerHTML = `<span>Confirm Booking</span><span>&#8594;</span>`;
       }
